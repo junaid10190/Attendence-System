@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendence Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>Attendence Management System</h1>
+                <p>Track student attendence efficiently with real-time analytics.</p>
+            </div>
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <span class="stat-title">Total Students</span>
+                    <span class="stat-value" id="total-students-stat">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title" id="monthly-avg-title">Monthly Average</span>
+                    <span class="stat-value" id="monthly-avg-stat">0%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Controls -->
+        <section class="controls-section glass-panel">
+            <div class="control-group search-group">
+                <input type="text" id="search-input" placeholder="Search by Roll No or Name...">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+            <div class="control-group filter-group">
+                <label for="month-select">Select Month:</label>
+                <select id="month-select">
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                </select>
+            </div>
+            <div class="control-group action-group">
+                <button id="export-btn" class="btn outline-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export CSV
+                </button>
+                <button id="add-student-btn" class="btn primary-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Student
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Attendance Table -->
+        <main class="table-section glass-panel">
+            <div class="table-header-flex">
+                <h2>Attendence Records</h2>
+                <button id="reset-month-btn" class="btn outline-btn warning">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    Reset Month
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table id="attendance-table">
+                    <thead>
+                        <tr id="table-header">
+                            <!-- Dynamic Headers injected here -->
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Dynamic Rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-data-state" class="empty-state hidden">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <h3>No Students Found</h3>
+                <p>Add a student to start tracking attendance.</p>
+                <button class="btn primary-btn" onclick="document.getElementById('add-student-btn').click()">Add
+                    Student</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Add/Edit Student -->
+    <div id="student-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Student</h3>
+                <button class="close-modal-btn" id="close-modal">&times;</button>
+            </div>
+            <form id="student-form">
+                <input type="hidden" id="student-id">
+                <div class="form-group">
+                    <label for="student-name">Student Name</label>
+                    <input type="text" id="student-name" required placeholder="e.g., Ali Khan">
+                </div>
+                <div class="form-group">
+                    <label for="student-roll">Roll Number</label>
+                    <input type="text" id="student-roll" required placeholder="e.g., 101">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn outline-btn" id="cancel-modal">Cancel</button>
+                    <button type="submit" class="btn primary-btn" id="save-student">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
